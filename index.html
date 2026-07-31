@@ -170,6 +170,8 @@
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
 
+  html { scroll-behavior: smooth; }
+
   body {
     min-height: 100vh;
     background: var(--bg);
@@ -179,6 +181,14 @@
     flex-direction: column;
     overflow-x: hidden;
     transition: background 0.5s, color 0.5s;
+  }
+
+  ::selection { background: var(--accent); color: #05121c; }
+
+  :focus-visible {
+    outline: 2px solid var(--accent2);
+    outline-offset: 3px;
+    border-radius: 4px;
   }
 
   body::before {
@@ -267,8 +277,9 @@
 
   @media (prefers-reduced-motion: reduce) {
     body::before, body::after, .gear, .orb, .top-bar::after,
-    #aiLauncher, #aiLauncher::before, .hud-dot, .ai-cursor {
+    #aiLauncher, #aiLauncher::before, .hud-dot, .ai-cursor, .page.active, html {
       animation: none !important;
+      scroll-behavior: auto !important;
     }
   }
 
@@ -306,8 +317,10 @@
 
   @media (min-width: 480px) { .logo-text { display: block; } }
 
+  .search-wrap { flex: 1; position: relative; }
+
   #searchInput {
-    flex: 1;
+    width: 100%;
     padding: 10px 16px;
     font-size: 15px;
     font-family: 'IBM Plex Mono', monospace;
@@ -361,7 +374,7 @@
   #suggestions {
     position: absolute;
     top: 100%;
-    left: 16px; right: 16px;
+    left: 0; right: 0;
     max-height: 320px;
     overflow-y: auto;
     background: var(--panel);
@@ -380,17 +393,43 @@
     font-size: 0.85rem;
     color: var(--text);
     border-bottom: 1px solid rgba(0,180,255,0.1);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
   }
 
-  #suggestions div:hover {
+  #suggestions div:last-child { border-bottom: none; }
+
+  #suggestions div:hover,
+  #suggestions div.active-suggestion {
     background: rgba(0,180,255,0.12);
     color: var(--accent2);
   }
 
+  #suggestions .sugg-tag {
+    font-size: 0.6rem;
+    letter-spacing: 1.5px;
+    color: var(--dim);
+    border: 1px solid var(--border2);
+    border-radius: 4px;
+    padding: 2px 6px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  #suggestions .sugg-empty { color: var(--dim); cursor: default; }
+  #suggestions .sugg-empty:hover { background: none; }
+
   main { flex: 1; padding: 28px 16px 90px; width: 100%; }
 
   .page { display: none; width: 100%; }
-  .page.active { display: block; }
+  .page.active { display: block; animation: pageIn 0.45s ease both; }
+
+  @keyframes pageIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
 
   .card, .course-container {
     background: var(--panel);
@@ -400,6 +439,8 @@
     border: 1px solid var(--border);
     box-shadow: 0 15px 50px var(--shadow);
     transition: all 0.4s;
+    max-width: 980px;
+    margin: 0 auto;
   }
 
   .forge-title {
@@ -435,6 +476,7 @@
     color: var(--dim);
     text-transform: uppercase;
     margin-bottom: 0.8rem;
+    display: block;
   }
 
   .semester-select {
@@ -484,7 +526,8 @@
     transition: all 0.3s;
   }
 
-  .semester-item a:hover {
+  .semester-item a:hover,
+  .semester-item a:focus-visible {
     background: rgba(0,180,255,0.12);
     border-color: var(--accent);
     transform: translateY(-3px);
@@ -495,6 +538,24 @@
     font-family: 'Bebas Neue', sans-serif;
     font-size: 1.6rem;
     color: var(--accent);
+  }
+
+  .sem-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+
+  .sem-name {
+    font-size: 0.95rem;
+    color: var(--steel);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .sem-year {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 1.5px;
+    color: var(--dim);
+    text-transform: uppercase;
   }
 
   .course-code-tag {
@@ -533,7 +594,8 @@
     transition: all 0.25s;
   }
 
-  .course-list li a:hover {
+  .course-list li a:hover,
+  .course-list li a:focus-visible {
     background: rgba(0,180,255,0.1);
     border-color: var(--accent);
     color: var(--accent2);
@@ -616,6 +678,17 @@
     color: var(--accent);
     border-top: 3px solid var(--accent);
     background: rgba(0,180,255,0.08);
+  }
+
+  footer.site-footer {
+    text-align: center;
+    padding: 18px 16px 100px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 1.5px;
+    color: var(--dim);
+    text-transform: uppercase;
+    opacity: 0.7;
   }
 
   @media (max-width: 480px) {
@@ -708,6 +781,10 @@
     opacity: 0.75;
   }
   #linkageSvg { width: 100%; max-width: 300px; height: 84px; overflow: visible; }
+
+  .lk-link { stroke: var(--steel); stroke-width: 2.5; stroke-linecap: round; }
+  .lk-ground { fill: var(--dim); }
+  .lk-joint { fill: var(--accent2); }
 
   .semester-item a { position: relative; overflow: hidden; }
   .semester-item a::before {
@@ -967,12 +1044,14 @@
 
 <div class="top-bar">
   <div class="logo-wrap">
-    <img src="cat.jpg" alt="ME" class="header-img">
+    <img src="cat.jpg" alt="ME Department logo" class="header-img">
     <div class="logo-text">ME DEPT</div>
   </div>
-  <input type="text" id="searchInput" placeholder="Search: thermo, fluid, math, 2101..." autocomplete="off">
+  <div class="search-wrap">
+    <input type="text" id="searchInput" placeholder="Search: thermo, fluid, math, 2101..." autocomplete="off" role="combobox" aria-expanded="false" aria-owns="suggestions" aria-autocomplete="list">
+    <div id="suggestions" role="listbox"></div>
+  </div>
   <button class="btn btn-search">SEARCH</button>
-  <div id="suggestions"></div>
   <button class="btn btn-contact" onclick="window.open('https://wa.me/8801865648959','_blank')">CONTACT</button>
 </div>
 
@@ -986,34 +1065,36 @@
       <div class="hud-strip">
         <div class="hud-chip"><span class="hud-dot"></span>SYSTEM <b>ONLINE</b></div>
         <div class="hud-chip">UPTIME <b id="hudUptime">00:00:00</b></div>
-        <div class="hud-chip">NODES <b id="hudNodes">0</b></div>
-        <div class="hud-chip">AI CORE <b id="hudAiState">STANDBY</b></div>
+        
+        
       </div>
 
       <div class="linkage-wrap">
-        <svg id="linkageSvg" viewBox="0 0 320 100"></svg>
-        <div class="linkage-caption">// four-bar linkage · live kinematics</div>
+        <svg id="linkageSvg" viewBox="0 0 320 100" aria-hidden="true"></svg>
+        <div class="linkage-caption"></div>
       </div>
 
       <div class="divider"></div>
       
-      <label class="neon-label">// Jump to Semester</label>
+      <label class="neon-label" for="semesterFilter"></label>
       <select id="semesterFilter" class="semester-select">
-        <option value="all">-- Select Semester --</option>
-        <option value="course2021">Year 1 - Semester 1 (1-1)</option>
-        <option value="course2022">Year 1 - Semester 2 (1-2)</option>
-        <option value="course2023">Year 2 - Semester 1 (2-1)</option>
-        <option value="course2024">Year 2 - Semester 2 (2-2)</option>
-        <option value="course2025">Year 3 - Semester 1 (3-1)</option>
+        <option value="all">Select semester</option>
+        <option value="course2021">Year 1 &middot; Semester 1 </option>
+        <option value="course2022">Year 1 &middot; Semester 2 </option>
+        <option value="course2023">Year 2 &middot; Semester 1 </option>
+        <option value="course2024">Year 2 &middot; Semester 2 </option>
+        <option value="course2025">Year 3 &middot; Semester 1 </option>
+        <option value="course2026">Year 3 &middot; Semester 2 </option>
       </select>
 
-      <div class="neon-label">SEMESTERS</div>
+      <div class="neon-label"></div>
       <ul class="semester-list">
-        <li class="semester-item"><a href="javascript:void(0);" onclick="showPage('course2021')"><span class="sem-num">1-1</span><span class="sem-info"><span class="sem-name">Semester One</span><span class="sem-year">First Year</span></span><span class="sem-arrow">→</span></a></li>
-        <li class="semester-item"><a href="javascript:void(0);" onclick="showPage('course2022')"><span class="sem-num">1-2</span><span class="sem-info"><span class="sem-name">Semester Two</span><span class="sem-year">First Year</span></span><span class="sem-arrow">→</span></a></li>
-        <li class="semester-item"><a href="javascript:void(0);" onclick="showPage('course2023')"><span class="sem-num">2-1</span><span class="sem-info"><span class="sem-name">Semester One</span><span class="sem-year">Second Year</span></span><span class="sem-arrow">→</span></a></li>
-        <li class="semester-item"><a href="javascript:void(0);" onclick="showPage('course2024')"><span class="sem-num">2-2</span><span class="sem-info"><span class="sem-name">Semester Two</span><span class="sem-year">Second Year</span></span><span class="sem-arrow">→</span></a></li>
-        <li class="semester-item"><a href="javascript:void(0);" onclick="showPage('course2025')"><span class="sem-num">3-1</span><span class="sem-info"><span class="sem-name">Semester One</span><span class="sem-year">Third Year</span></span><span class="sem-arrow">→</span></a></li>
+          <li class="semester-item"><a href="javascript:void(0);" onclick="showPage('course2021')"><span class="sem-num">1-1</span><span class="sem-info"><span class="sem-name"></span><span class="sem-year">First Year Odd</span></span><span class="sem-arrow">→</span></a></li>
+        <li class="semester-item"><a href="javascript:void(0);" onclick="showPage('course2022')"><span class="sem-num">1-2</span><span class="sem-info"><span class="sem-name"></span><span class="sem-year">First Year Even</span></span><span class="sem-arrow">→</span></a></li>
+        <li class="semester-item"><a href="javascript:void(0);" onclick="showPage('course2023')"><span class="sem-num">2-1</span><span class="sem-info"><span class="sem-name"></span><span class="sem-year">Second Year Odd</span></span><span class="sem-arrow">→</span></a></li>
+        <li class="semester-item"><a href="javascript:void(0);" onclick="showPage('course2024')"><span class="sem-num">2-2</span><span class="sem-info"><span class="sem-name"></span><span class="sem-year">Second Year Even</span></span><span class="sem-arrow">→</span></a></li>
+        <li class="semester-item"><a href="javascript:void(0);" onclick="showPage('course2025')"><span class="sem-num">3-1</span><span class="sem-info"><span class="sem-name"></span><span class="sem-year">Third Year Odd</span></span><span class="sem-arrow">→</span></a></li>
+        <li class="semester-item"><a href="javascript:void(0);" onclick="showPage('course2026')"><span class="sem-num">3-2</span><span class="sem-info"><span class="sem-name"></span><span class="sem-year">Third Year Even</span></span><span class="sem-arrow">→</span></a></li>
       </ul>
 
       <div style="text-align:center; margin-top: 1.5rem;">
@@ -1034,18 +1115,18 @@
         <div>
           <div class="neon-label">Course Materials</div>
           <ul class="course-list">
-            <li><a href="https://drive.google.com/drive/u/0/folders/1EXFFWysIjlYlT0yI-g4GUOuURYJEzX-R" target="_blank">Chem-1121</a></li>
-            <li><a href="https://drive.google.com/drive/u/0/folders/1DBkm4pm8kmqrkH1FI8SMb01ewuDRbFeX" target="_blank">Phy-1121</a></li>
-            <li><a href="https://drive.google.com/drive/u/0/folders/1fIy_hDPcS6ZC7O1Cv1LJUAhq2s60m5Iy" target="_blank">ME-1101</a></li>
-            <li><a href="https://drive.google.com/drive/u/0/folders/1BuU1dts7Oa8faWhhwO8K4H8ysd14Pe1s" target="_blank">Math-1121</a></li>
-            <li><a href="https://drive.google.com/drive/u/0/folders/16aOtg5N8immWRyeGhm67JM6TnTeNil70" target="_blank">Hum-1121</a></li>
+            <li><a href="https://drive.google.com/drive/u/0/folders/1EXFFWysIjlYlT0yI-g4GUOuURYJEzX-R" target="_blank" rel="noopener">Chem-1121</a></li>
+            <li><a href="https://drive.google.com/drive/u/0/folders/1DBkm4pm8kmqrkH1FI8SMb01ewuDRbFeX" target="_blank" rel="noopener">Phy-1121</a></li>
+            <li><a href="https://drive.google.com/drive/u/0/folders/1fIy_hDPcS6ZC7O1Cv1LJUAhq2s60m5Iy" target="_blank" rel="noopener">ME-1101</a></li>
+            <li><a href="https://drive.google.com/drive/u/0/folders/1BuU1dts7Oa8faWhhwO8K4H8ysd14Pe1s" target="_blank" rel="noopener">Math-1121</a></li>
+            <li><a href="https://drive.google.com/drive/u/0/folders/16aOtg5N8immWRyeGhm67JM6TnTeNil70" target="_blank" rel="noopener">Hum-1121</a></li>
           </ul>
         </div>
         <div>
           <div class="neon-label">Additional</div>
           <ul class="course-list">
-            <li class="extras"><a href="https://drive.google.com/drive/u/0/folders/15UYsH2xRipGOBLrV7m015DUYApn40JBb" target="_blank">Sessionals</a></li>
-            <li class="extras"><a href="https://drive.google.com/drive/u/0/folders/14vZG30Bw48n8eqVXws2Djekbin5Szafa" target="_blank">Previous Year Questions</a></li>
+            <li class="extras"><a href="https://drive.google.com/drive/u/0/folders/15UYsH2xRipGOBLrV7m015DUYApn40JBb" target="_blank" rel="noopener">Sessionals</a></li>
+            <li class="extras"><a href="https://drive.google.com/drive/u/0/folders/14vZG30Bw48n8eqVXws2Djekbin5Szafa" target="_blank" rel="noopener">Previous Year Questions</a></li>
           </ul>
         </div>
       </div>
@@ -1065,18 +1146,18 @@
         <div>
           <div class="neon-label">Course Materials</div>
           <ul class="course-list">
-            <li><a href="https://drive.google.com/drive/u/0/folders/1Y7OIVITtr2qIqVsxFnigCHwgVOAnPWGT" target="_blank">ME-1207</a></li>
-            <li><a href="https://drive.google.com/drive/u/0/folders/1sRDXNAJ7I-hJo8Q122zKlWKYlm_YyMHn" target="_blank">Math-1221</a></li>
-            <li><a href="https://drive.google.com/drive/u/0/folders/1RkLnGeKiUj7z0mKEQZgGLPDnoRPFf7ke" target="_blank">CSE-1281</a></li>
-            <li><a href="https://drive.google.com/drive/u/0/folders/1pTkBCPJbNxFzPPcK8vMT47RPouDuTfW-" target="_blank">EEE-1281</a></li>
-            <li><a href="https://drive.google.com/drive/u/0/folders/1rNpdHjlDOeH5R7HbDLNXa87N0GYZsmk8" target="_blank">Hum-1221</a></li>
-            <li><a href="https://drive.google.com/drive/u/0/folders/12sqUX5vp83Vp2KRe_Ehee4s4T8SVbyzz" target="_blank">CSE Lab</a></li>
+            <li><a href="https://drive.google.com/drive/u/0/folders/1Y7OIVITtr2qIqVsxFnigCHwgVOAnPWGT" target="_blank" rel="noopener">ME-1207</a></li>
+            <li><a href="https://drive.google.com/drive/u/0/folders/1sRDXNAJ7I-hJo8Q122zKlWKYlm_YyMHn" target="_blank" rel="noopener">Math-1221</a></li>
+            <li><a href="https://drive.google.com/drive/u/0/folders/1RkLnGeKiUj7z0mKEQZgGLPDnoRPFf7ke" target="_blank" rel="noopener">CSE-1281</a></li>
+            <li><a href="https://drive.google.com/drive/u/0/folders/1pTkBCPJbNxFzPPcK8vMT47RPouDuTfW-" target="_blank" rel="noopener">EEE-1281</a></li>
+            <li><a href="https://drive.google.com/drive/u/0/folders/1rNpdHjlDOeH5R7HbDLNXa87N0GYZsmk8" target="_blank" rel="noopener">Hum-1221</a></li>
+            <li><a href="https://drive.google.com/drive/u/0/folders/12sqUX5vp83Vp2KRe_Ehee4s4T8SVbyzz" target="_blank" rel="noopener">CSE Lab</a></li>
           </ul>
         </div>
         <div>
           <div class="neon-label">Additional</div>
           <ul class="course-list">
-            <li class="extras"><a href="https://drive.google.com/drive/u/0/folders/1Oe0ZaBEK07b1vnLa1MRry2iHT2JJDC5y" target="_blank">Previous Year Questions</a></li>
+            <li class="extras"><a href="https://drive.google.com/drive/u/0/folders/1Oe0ZaBEK07b1vnLa1MRry2iHT2JJDC5y" target="_blank" rel="noopener">Previous Year Questions</a></li>
           </ul>
         </div>
       </div>
@@ -1096,18 +1177,18 @@
         <div>
           <div class="neon-label">Course Materials</div>
           <ul class="course-list">
-            <li><a href="https://drive.google.com/drive/u/0/folders/1fY2_VH2XTeFO1kqgwi_WM7Mtx9fO7VCa" target="_blank">Math-2121</a></li>
-            <li><a href="https://drive.google.com/drive/u/0/folders/19ybGtwNS1h3vYe_Lf-j5fmHoaevOSzkS" target="_blank">ME-2101 Thermodynamics</a></li>
-            <li><a href="https://drive.google.com/drive/u/0/folders/1tCYo6XUIPoFPhHkbAPp1xPJxyWsAN4Bz" target="_blank">ME-2103 Engineering Mechanics-1</a></li>
-            <li><a href="https://drive.google.com/drive/u/0/folders/1GwF77b2On_4Mv78NfFfjiQE36SS2ort9" target="_blank">ME-2105 Fluid Mechanics-1</a></li>
-            <li><a href="https://drive.google.com/drive/u/0/folders/1jsPcfRjh1OIqMl--0-QAeRGuqZBHZYAI" target="_blank">Hum-2121</a></li>
+            <li><a href="https://drive.google.com/drive/u/0/folders/1fY2_VH2XTeFO1kqgwi_WM7Mtx9fO7VCa" target="_blank" rel="noopener">Math-2121</a></li>
+            <li><a href="https://drive.google.com/drive/u/0/folders/19ybGtwNS1h3vYe_Lf-j5fmHoaevOSzkS" target="_blank" rel="noopener">ME-2101 Thermodynamics</a></li>
+            <li><a href="https://drive.google.com/drive/u/0/folders/1tCYo6XUIPoFPhHkbAPp1xPJxyWsAN4Bz" target="_blank" rel="noopener">ME-2103 Engineering Mechanics-1</a></li>
+            <li><a href="https://drive.google.com/drive/u/0/folders/1GwF77b2On_4Mv78NfFfjiQE36SS2ort9" target="_blank" rel="noopener">ME-2105 Fluid Mechanics-1</a></li>
+            <li><a href="https://drive.google.com/drive/u/0/folders/1jsPcfRjh1OIqMl--0-QAeRGuqZBHZYAI" target="_blank" rel="noopener">Hum-2121</a></li>
           </ul>
         </div>
         <div>
           <div class="neon-label">Additional</div>
           <ul class="course-list">
-            <li class="extras"><a href="https://drive.google.com/drive/u/0/folders/1eNhnh2a84ki-sDwdlJ_4ELbNVKVMwdso" target="_blank">Sessionals</a></li>
-            <li class="extras"><a href="https://drive.google.com/drive/u/0/folders/17U4gImjVHFsydsDzOi1Ejg8Jo0rSlZ-y" target="_blank">Previous Year Questions</a></li>
+            <li class="extras"><a href="https://drive.google.com/drive/u/0/folders/1eNhnh2a84ki-sDwdlJ_4ELbNVKVMwdso" target="_blank" rel="noopener">Sessionals</a></li>
+            <li class="extras"><a href="https://drive.google.com/drive/u/0/folders/17U4gImjVHFsydsDzOi1Ejg8Jo0rSlZ-y" target="_blank" rel="noopener">Previous Year Questions</a></li>
           </ul>
         </div>
       </div>
@@ -1127,18 +1208,18 @@
         <div>
           <div class="neon-label">Course Materials</div>
           <ul class="course-list">
-            <li><a href="https://drive.google.com/drive/u/0/folders/1PWeZy4qvsnw0MWkDxchM0rCsYRy6KJV2" target="_blank">Mechanics of Solids</a></li>
-            <li><a href="https://drive.google.com/drive/u/0/folders/1O5dWcLrSj8Z4NN808vGb_Nw2WIojUVdy" target="_blank">Measurement, Quality Control &amp; Materials Handling</a></li>
-            <li><a href="https://drive.google.com/drive/u/0/folders/1SRDzgh8JshaP6qkc2CX6Cl8YVf-l2KRw" target="_blank">Engineering Mechanics-II</a></li>
-            <li><a href="https://drive.google.com/drive/u/0/folders/13bAVx0tTBGUQ48LTZRDWw2pOFbGr_gVN" target="_blank">Electrical Machines and Electronics</a></li>
-            <li><a href="https://drive.google.com/drive/u/0/folders/1RUxoNuQPGIhZn_RsO5Reic5Tmj6dVfXY" target="_blank">Numerical Analysis and Statistics</a></li>
+            <li><a href="https://drive.google.com/drive/u/0/folders/1PWeZy4qvsnw0MWkDxchM0rCsYRy6KJV2" target="_blank" rel="noopener">Mechanics of Solids</a></li>
+            <li><a href="https://drive.google.com/drive/u/0/folders/1O5dWcLrSj8Z4NN808vGb_Nw2WIojUVdy" target="_blank" rel="noopener">Measurement, Quality Control &amp; Materials Handling</a></li>
+            <li><a href="https://drive.google.com/drive/u/0/folders/1SRDzgh8JshaP6qkc2CX6Cl8YVf-l2KRw" target="_blank" rel="noopener">Engineering Mechanics-II</a></li>
+            <li><a href="https://drive.google.com/drive/u/0/folders/13bAVx0tTBGUQ48LTZRDWw2pOFbGr_gVN" target="_blank" rel="noopener">Electrical Machines and Electronics</a></li>
+            <li><a href="https://drive.google.com/drive/u/0/folders/1RUxoNuQPGIhZn_RsO5Reic5Tmj6dVfXY" target="_blank" rel="noopener">Numerical Analysis and Statistics</a></li>
           </ul>
         </div>
         <div>
           <div class="neon-label">Additional</div>
           <ul class="course-list">
-            <li class="extras"><a href="https://drive.google.com/drive/u/0/folders/1gxMVlbO5-ZKiR-J0lNlmpc8PYqeXezm4" target="_blank">Sessionals</a></li>
-            <li class="extras"><a href="https://drive.google.com/drive/u/0/folders/1FUBsvkKqWkYcA2FobfscPPF6sVhqpKDk" target="_blank">Previous Year Questions</a></li>
+            <li class="extras"><a href="https://drive.google.com/drive/u/0/folders/1gxMVlbO5-ZKiR-J0lNlmpc8PYqeXezm4" target="_blank" rel="noopener">Sessionals</a></li>
+            <li class="extras"><a href="https://drive.google.com/drive/u/0/folders/1FUBsvkKqWkYcA2FobfscPPF6sVhqpKDk" target="_blank" rel="noopener">Previous Year Questions</a></li>
           </ul>
         </div>
       </div>
@@ -1158,18 +1239,50 @@
         <div>
           <div class="neon-label">Course Materials</div>
           <ul class="course-list">
-            <li><a href="https://drive.google.com/drive/u/1/folders/1K1V1SOb7gz5x-r7fCbuybTQtKa306LZj" target="_blank">Materials and Metallurgy</a></li>
-            <li><a href="https://drive.google.com/drive/u/1/folders/1TX1xhlHk7Lwt2XVDgpsPERf8eN1Cggfe" target="_blank">Instrumentation and Control</a></li>
-            <li><a href="https://drive.google.com/drive/u/1/folders/1pCI6k07flQvZKpCg-MtBFuGbuTzmDv5Y" target="_blank">Heat Transfer-1</a></li>
-            <li><a href="https://drive.google.com/drive/u/1/folders/1PL-wtUiZvkdyLeL2l-XUMB418WZIMHTW" target="_blank">Fluid Mechanics-2</a></li>
-            <li><a href="https://drive.google.com/drive/u/1/folders/1ImFh7G0YbIxTVCEWdTmYoKtPI9iMxpyR" target="_blank">Design of Machine Element</a></li>
+            <li><a href="https://drive.google.com/drive/u/1/folders/1K1V1SOb7gz5x-r7fCbuybTQtKa306LZj" target="_blank" rel="noopener">Materials and Metallurgy</a></li>
+            <li><a href="https://drive.google.com/drive/u/1/folders/1TX1xhlHk7Lwt2XVDgpsPERf8eN1Cggfe" target="_blank" rel="noopener">Instrumentation and Control</a></li>
+            <li><a href="https://drive.google.com/drive/u/1/folders/1pCI6k07flQvZKpCg-MtBFuGbuTzmDv5Y" target="_blank" rel="noopener">Heat Transfer-1</a></li>
+            <li><a href="https://drive.google.com/drive/u/1/folders/1PL-wtUiZvkdyLeL2l-XUMB418WZIMHTW" target="_blank" rel="noopener">Fluid Mechanics-2</a></li>
+            <li><a href="https://drive.google.com/drive/u/1/folders/1ImFh7G0YbIxTVCEWdTmYoKtPI9iMxpyR" target="_blank" rel="noopener">Design of Machine Element</a></li>
           </ul>
         </div>
         <div>
           <div class="neon-label">Additional</div>
           <ul class="course-list">
-            <li class="extras"><a href="https://drive.google.com/drive/u/1/folders/18L_vQJj5sR2eMiDf3ip4-Ok0IqUGuEW8" target="_blank">Sessionals</a></li>
-            <li class="extras"><a href="https://drive.google.com/drive/u/1/folders/1uex6fjo8MvS4tOXeyCXTlKJvNxT7_xum" target="_blank">Previous Year Questions</a></li>
+            <li class="extras"><a href="https://drive.google.com/drive/u/1/folders/18L_vQJj5sR2eMiDf3ip4-Ok0IqUGuEW8" target="_blank" rel="noopener">Sessionals</a></li>
+            <li class="extras"><a href="https://drive.google.com/drive/u/1/folders/1uex6fjo8MvS4tOXeyCXTlKJvNxT7_xum" target="_blank" rel="noopener">Previous Year Questions</a></li>
+          </ul>
+        </div>
+      </div>
+      <a class="back-button" href="javascript:void(0);" onclick="showPage('mainPage')">← BACK</a>
+    </div>
+  </div>
+
+
+   <div id="course2026" class="page">
+    <div class="course-container">
+      <div class="course-header">
+        <div class="course-code-tag">YEAR 03 - SEM 02</div>
+        <div class="course-big-title"><span>3</span>—<span>2</span></div>
+        <div class="course-sub">Dept of Mechanical Engineering</div>
+      </div>
+      <div class="divider"></div>
+      <div class="course-columns" style="display:grid; grid-template-columns:1fr; gap:0 32px;">
+        <div>
+          <div class="neon-label">Course Materials</div>
+          <ul class="course-list">
+            <li><a href="https://drive.google.com/drive/u/3/folders/1qmGsZKvM2qq3z3kzaUeHLwWP9Z_ZCe0s" target="_blank" rel="noopener">Basic Mechatronics</a></li>
+            <li><a href="https://drive.google.com/drive/u/3/folders/1BzK38kRZZ-nSAf-C_zdicH4G3Zs8pw0O" target="_blank" rel="noopener">Dynamics and Vibration</a></li>
+            <li><a href="https://drive.google.com/drive/u/3/folders/112AJtyg-_MZMG3lS5kM9CVf6T8s3X-1g" target="_blank" rel="noopener">Energy Engineering</a></li>
+            <li><a href="https://drive.google.com/drive/u/3/folders/1mpVY41CMGcRkgM59bhkTmxwzRoTOv1Wv" target="_blank" rel="noopener">Heat Transfer-2</a></li>
+            <li><a href="https://drive.google.com/drive/u/3/folders/1fauc7ZItf7D3AFhJ_F0mjMqxZNtkLzix" target="_blank" rel="noopener">Design of Machine Elements-2</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="neon-label">Additional</div>
+          <ul class="course-list">
+            <li class="extras"><a href="https://drive.google.com/drive/u/3/folders/1SfVVVu8iYhkKJjYyHp0akKutNmQA6ZKY" target="_blank" rel="noopener">Sessionals</a></li>
+            <li class="extras"><a href="https://drive.google.com/drive/u/3/folders/1ex1lEViWoFX58tqjwBB1Bs62rRBc2blH" target="_blank" rel="noopener">Previous Year Questions</a></li>
           </ul>
         </div>
       </div>
@@ -1178,6 +1291,8 @@
   </div>
 
 </main>
+
+<footer class="site-footer">Mechanical Engineering Department Portal &middot; Materials hosted on Google Drive &middot; Built by students, for students</footer>
 
 <button id="aiLauncher" title="AI Router" aria-label="Open AI Router">
   <img src="cat.jpg" alt="AI Router">
@@ -1250,6 +1365,7 @@
   function showPage(id) {
     document.querySelectorAll('.page').forEach(function (p) { p.classList.remove('active'); });
     document.getElementById(id).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
 
     document.querySelectorAll('#bottom-nav button').forEach(function (b) { b.classList.remove('active'); });
     if (id === 'mainPage') {
@@ -1267,94 +1383,163 @@
   });
 
   var courses = [
-    { name: "Chem-1121", link: "https://drive.google.com/drive/u/0/folders/1EXFFWysIjlYlT0yI-g4GUOuURYJEzX-R" },
-    { name: "Phy-1121", link: "https://drive.google.com/drive/u/0/folders/1DBkm4pm8kmqrkH1FI8SMb01ewuDRbFeX" },
-    { name: "ME-1101", link: "https://drive.google.com/drive/u/0/folders/1fIy_hDPcS6ZC7O1Cv1LJUAhq2s60m5Iy" },
-    { name: "Math-1121", link: "https://drive.google.com/drive/u/0/folders/1BuU1dts7Oa8faWhhwO8K4H8ysd14Pe1s" },
-    { name: "Hum-1121", link: "https://drive.google.com/drive/u/0/folders/16aOtg5N8immWRyeGhm67JM6TnTeNil70" },
-    { name: "Sessionals 1-1", link: "https://drive.google.com/drive/u/0/folders/15UYsH2xRipGOBLrV7m015DUYApn40JBb" },
-    { name: "Previous Year Questions 1-1", link: "https://drive.google.com/drive/u/0/folders/14vZG30Bw48n8eqVXws2Djekbin5Szafa" },
-    { name: "ME-1207", link: "https://drive.google.com/drive/u/0/folders/1Y7OIVITtr2qIqVsxFnigCHwgVOAnPWGT" },
-    { name: "Math-1221", link: "https://drive.google.com/drive/u/0/folders/1sRDXNAJ7I-hJo8Q122zKlWKYlm_YyMHn" },
-    { name: "CSE-1281", link: "https://drive.google.com/drive/u/0/folders/1RkLnGeKiUj7z0mKEQZgGLPDnoRPFf7ke" },
-    { name: "EEE-1281", link: "https://drive.google.com/drive/u/0/folders/1pTkBCPJbNxFzPPcK8vMT47RPouDuTfW-" },
-    { name: "Hum-1221", link: "https://drive.google.com/drive/u/0/folders/1rNpdHjlDOeH5R7HbDLNXa87N0GYZsmk8" },
-    { name: "CSE Lab", link: "https://drive.google.com/drive/u/0/folders/12sqUX5vp83Vp2KRe_Ehee4s4T8SVbyzz" },
-    { name: "Previous Year Questions 1-2", link: "https://drive.google.com/drive/u/0/folders/1Oe0ZaBEK07b1vnLa1MRry2iHT2JJDC5y" },
-    { name: "Math-2121", link: "https://drive.google.com/drive/u/0/folders/1fY2_VH2XTeFO1kqgwi_WM7Mtx9fO7VCa" },
-    { name: "ME-2101 Thermodynamics", link: "https://drive.google.com/drive/u/0/folders/19ybGtwNS1h3vYe_Lf-j5fmHoaevOSzkS" },
-    { name: "ME-2103 Engineering Mechanics-1", link: "https://drive.google.com/drive/u/0/folders/1tCYo6XUIPoFPhHkbAPp1xPJxyWsAN4Bz" },
-    { name: "ME-2105 Fluid Mechanics-1", link: "https://drive.google.com/drive/u/0/folders/1GwF77b2On_4Mv78NfFfjiQE36SS2ort9" },
-    { name: "Hum-2121", link: "https://drive.google.com/drive/u/0/folders/1jsPcfRjh1OIqMl--0-QAeRGuqZBHZYAI" },
-    { name: "Sessionals 2-1", link: "https://drive.google.com/drive/u/0/folders/1eNhnh2a84ki-sDwdlJ_4ELbNVKVMwdso" },
-    { name: "Previous Year Questions 2-1", link: "https://drive.google.com/drive/u/0/folders/17U4gImjVHFsydsDzOi1Ejg8Jo0rSlZ-y" },
-    { name: "Mechanics of Solids", link: "https://drive.google.com/drive/u/0/folders/1PWeZy4qvsnw0MWkDxchM0rCsYRy6KJV2" },
-    { name: "Measurement Quality Control Materials Handling", link: "https://drive.google.com/drive/u/0/folders/1O5dWcLrSj8Z4NN808vGb_Nw2WIojUVdy" },
-    { name: "Engineering Mechanics-II", link: "https://drive.google.com/drive/u/0/folders/1SRDzgh8JshaP6qkc2CX6Cl8YVf-l2KRw" },
-    { name: "Electrical Machines and Electronics", link: "https://drive.google.com/drive/u/0/folders/13bAVx0tTBGUQ48LTZRDWw2pOFbGr_gVN" },
-    { name: "Numerical Analysis and Statistics", link: "https://drive.google.com/drive/u/0/folders/1RUxoNuQPGIhZn_RsO5Reic5Tmj6dVfXY" },
-    { name: "Sessionals 2-2", link: "https://drive.google.com/drive/u/0/folders/1gxMVlbO5-ZKiR-J0lNlmpc8PYqeXezm4" },
-    { name: "Previous Year Questions 2-2", link: "https://drive.google.com/drive/u/0/folders/1FUBsvkKqWkYcA2FobfscPPF6sVhqpKDk" },
-    { name: "Materials and Metallurgy", link: "https://drive.google.com/drive/u/1/folders/1K1V1SOb7gz5x-r7fCbuybTQtKa306LZj" },
-    { name: "Instrumentation and Control", link: "https://drive.google.com/drive/u/1/folders/1TX1xhlHk7Lwt2XVDgpsPERf8eN1Cggfe" },
-    { name: "Heat Transfer-1", link: "https://drive.google.com/drive/u/1/folders/1pCI6k07flQvZKpCg-MtBFuGbuTzmDv5Y" },
-    { name: "Fluid Mechanics-2", link: "https://drive.google.com/drive/u/1/folders/1PL-wtUiZvkdyLeL2l-XUMB418WZIMHTW" },
-    { name: "Design of Machine Element", link: "https://drive.google.com/drive/u/1/folders/1ImFh7G0YbIxTVCEWdTmYoKtPI9iMxpyR" },
-    { name: "Sessionals 3-1", link: "https://drive.google.com/drive/u/1/folders/18L_vQJj5sR2eMiDf3ip4-Ok0IqUGuEW8" },
-    { name: "Previous Year Questions 3-1", link: "https://drive.google.com/drive/u/1/folders/1uex6fjo8MvS4tOXeyCXTlKJvNxT7_xum" }
+    { name: "Chem-1121", link: "https://drive.google.com/drive/u/0/folders/1EXFFWysIjlYlT0yI-g4GUOuURYJEzX-R", sem: "1-1" },
+    { name: "Phy-1121", link: "https://drive.google.com/drive/u/0/folders/1DBkm4pm8kmqrkH1FI8SMb01ewuDRbFeX", sem: "1-1" },
+    { name: "ME-1101", link: "https://drive.google.com/drive/u/0/folders/1fIy_hDPcS6ZC7O1Cv1LJUAhq2s60m5Iy", sem: "1-1" },
+    { name: "Math-1121", link: "https://drive.google.com/drive/u/0/folders/1BuU1dts7Oa8faWhhwO8K4H8ysd14Pe1s", sem: "1-1" },
+    { name: "Hum-1121", link: "https://drive.google.com/drive/u/0/folders/16aOtg5N8immWRyeGhm67JM6TnTeNil70", sem: "1-1" },
+    { name: "Sessionals 1-1", link: "https://drive.google.com/drive/u/0/folders/15UYsH2xRipGOBLrV7m015DUYApn40JBb", sem: "1-1" },
+    { name: "Previous Year Questions 1-1", link: "https://drive.google.com/drive/u/0/folders/14vZG30Bw48n8eqVXws2Djekbin5Szafa", sem: "1-1" },
+    { name: "ME-1207", link: "https://drive.google.com/drive/u/0/folders/1Y7OIVITtr2qIqVsxFnigCHwgVOAnPWGT", sem: "1-2" },
+    { name: "Math-1221", link: "https://drive.google.com/drive/u/0/folders/1sRDXNAJ7I-hJo8Q122zKlWKYlm_YyMHn", sem: "1-2" },
+    { name: "CSE-1281", link: "https://drive.google.com/drive/u/0/folders/1RkLnGeKiUj7z0mKEQZgGLPDnoRPFf7ke", sem: "1-2" },
+    { name: "EEE-1281", link: "https://drive.google.com/drive/u/0/folders/1pTkBCPJbNxFzPPcK8vMT47RPouDuTfW-", sem: "1-2" },
+    { name: "Hum-1221", link: "https://drive.google.com/drive/u/0/folders/1rNpdHjlDOeH5R7HbDLNXa87N0GYZsmk8", sem: "1-2" },
+    { name: "CSE Lab", link: "https://drive.google.com/drive/u/0/folders/12sqUX5vp83Vp2KRe_Ehee4s4T8SVbyzz", sem: "1-2" },
+    { name: "Previous Year Questions 1-2", link: "https://drive.google.com/drive/u/0/folders/1Oe0ZaBEK07b1vnLa1MRry2iHT2JJDC5y", sem: "1-2" },
+    { name: "Math-2121", link: "https://drive.google.com/drive/u/0/folders/1fY2_VH2XTeFO1kqgwi_WM7Mtx9fO7VCa", sem: "2-1" },
+    { name: "ME-2101 Thermodynamics", link: "https://drive.google.com/drive/u/0/folders/19ybGtwNS1h3vYe_Lf-j5fmHoaevOSzkS", sem: "2-1" },
+    { name: "ME-2103 Engineering Mechanics-1", link: "https://drive.google.com/drive/u/0/folders/1tCYo6XUIPoFPhHkbAPp1xPJxyWsAN4Bz", sem: "2-1" },
+    { name: "ME-2105 Fluid Mechanics-1", link: "https://drive.google.com/drive/u/0/folders/1GwF77b2On_4Mv78NfFfjiQE36SS2ort9", sem: "2-1" },
+    { name: "Hum-2121", link: "https://drive.google.com/drive/u/0/folders/1jsPcfRjh1OIqMl--0-QAeRGuqZBHZYAI", sem: "2-1" },
+    { name: "Sessionals 2-1", link: "https://drive.google.com/drive/u/0/folders/1eNhnh2a84ki-sDwdlJ_4ELbNVKVMwdso", sem: "2-1" },
+    { name: "Previous Year Questions 2-1", link: "https://drive.google.com/drive/u/0/folders/17U4gImjVHFsydsDzOi1Ejg8Jo0rSlZ-y", sem: "2-1" },
+    { name: "Mechanics of Solids", link: "https://drive.google.com/drive/u/0/folders/1PWeZy4qvsnw0MWkDxchM0rCsYRy6KJV2", sem: "2-2" },
+    { name: "Measurement Quality Control Materials Handling", link: "https://drive.google.com/drive/u/0/folders/1O5dWcLrSj8Z4NN808vGb_Nw2WIojUVdy", sem: "2-2" },
+    { name: "Engineering Mechanics-II", link: "https://drive.google.com/drive/u/0/folders/1SRDzgh8JshaP6qkc2CX6Cl8YVf-l2KRw", sem: "2-2" },
+    { name: "Electrical Machines and Electronics", link: "https://drive.google.com/drive/u/0/folders/13bAVx0tTBGUQ48LTZRDWw2pOFbGr_gVN", sem: "2-2" },
+    { name: "Numerical Analysis and Statistics", link: "https://drive.google.com/drive/u/0/folders/1RUxoNuQPGIhZn_RsO5Reic5Tmj6dVfXY", sem: "2-2" },
+    { name: "Sessionals 2-2", link: "https://drive.google.com/drive/u/0/folders/1gxMVlbO5-ZKiR-J0lNlmpc8PYqeXezm4", sem: "2-2" },
+    { name: "Previous Year Questions 2-2", link: "https://drive.google.com/drive/u/0/folders/1FUBsvkKqWkYcA2FobfscPPF6sVhqpKDk", sem: "2-2" },
+    { name: "Materials and Metallurgy", link: "https://drive.google.com/drive/u/1/folders/1K1V1SOb7gz5x-r7fCbuybTQtKa306LZj", sem: "3-1" },
+    { name: "Instrumentation and Control", link: "https://drive.google.com/drive/u/1/folders/1TX1xhlHk7Lwt2XVDgpsPERf8eN1Cggfe", sem: "3-1" },
+    { name: "Heat Transfer-1", link: "https://drive.google.com/drive/u/1/folders/1pCI6k07flQvZKpCg-MtBFuGbuTzmDv5Y", sem: "3-1" },
+    { name: "Fluid Mechanics-2", link: "https://drive.google.com/drive/u/1/folders/1PL-wtUiZvkdyLeL2l-XUMB418WZIMHTW", sem: "3-1" },
+    { name: "Design of Machine Element", link: "https://drive.google.com/drive/u/1/folders/1ImFh7G0YbIxTVCEWdTmYoKtPI9iMxpyR", sem: "3-1" },
+    { name: "Sessionals 3-1", link: "https://drive.google.com/drive/u/1/folders/18L_vQJj5sR2eMiDf3ip4-Ok0IqUGuEW8", sem: "3-1" },
+    { name: "Previous Year Questions 3-1", link: "https://drive.google.com/drive/u/1/folders/1uex6fjo8MvS4tOXeyCXTlKJvNxT7_xum", sem: "3-1" },
+    { name: "Basic Mechatronics", link: "https://drive.google.com/drive/u/3/folders/1qmGsZKvM2qq3z3kzaUeHLwWP9Z_ZCe0s", sem: "3-2" },
+    { name: "Dynamics and Vibration", link: "https://drive.google.com/drive/u/3/folders/1BzK38kRZZ-nSAf-C_zdicH4G3Zs8pw0O", sem: "3-2" },
+    { name: "Energy Engineering", link: "https://drive.google.com/drive/u/3/folders/112AJtyg-_MZMG3lS5kM9CVf6T8s3X-1g", sem: "3-2" },
+    { name: "Heat Transfer-2", link: "https://drive.google.com/drive/u/3/folders/1mpVY41CMGcRkgM59bhkTmxwzRoTOv1Wv", sem: "3-2" },
+    { name: "Design of Machine Elements-2", link: "https://drive.google.com/drive/u/3/folders/1fauc7ZItf7D3AFhJ_F0mjMqxZNtkLzix", sem: "3-2" },
+    { name: "Sessionals 3-2", link: "https://drive.google.com/drive/u/3/folders/1SfVVVu8iYhkKJjYyHp0akKutNmQA6ZKY", sem: "3-2" },
+    { name: "Previous Year Questions 3-2", link: "https://drive.google.com/drive/u/3/folders/1ex1lEViWoFX58tqjwBB1Bs62rRBc2blH", sem: "3-2" }
   ];
 
-  function searchCourses(openFirst) {
-    var input = document.getElementById('searchInput');
-    var filter = input.value.trim().toUpperCase();
+  var suggIndex = -1;
+
+  function renderSuggestions(matches, filter) {
     var sugg = document.getElementById('suggestions');
+    var input = document.getElementById('searchInput');
     sugg.innerHTML = '';
-    sugg.style.display = 'none';
+    suggIndex = -1;
 
     if (filter.length < 2) {
-      sugg.innerHTML = '<div style="color:var(--dim); padding:12px;">Type at least 2 characters...</div>';
+      sugg.innerHTML = '<div class="sugg-empty">Type at least 2 characters...</div>';
       sugg.style.display = 'block';
+      input.setAttribute('aria-expanded', 'true');
       return;
     }
-
-    var matches = courses.filter(function (c) { return c.name.toUpperCase().indexOf(filter) !== -1; });
 
     if (!matches.length) {
-      sugg.innerHTML = '<div style="color:var(--dim); padding:12px;">No matches found</div>';
+      sugg.innerHTML = '<div class="sugg-empty">No matches. Try a course code like "2101" or a subject like "fluid".</div>';
       sugg.style.display = 'block';
+      input.setAttribute('aria-expanded', 'true');
       return;
     }
 
-    matches.forEach(function (item) {
+    matches.forEach(function (item, i) {
       var d = document.createElement('div');
-      d.textContent = item.name;
+      d.setAttribute('role', 'option');
+      d.setAttribute('id', 'sugg-' + i);
+      var label = document.createElement('span');
+      label.textContent = item.name;
+      var tag = document.createElement('span');
+      tag.className = 'sugg-tag';
+      tag.textContent = item.sem;
+      d.appendChild(label);
+      d.appendChild(tag);
       d.onclick = function () {
-        window.open(item.link, '_blank');
+        window.open(item.link, '_blank', 'noopener');
         input.value = '';
         sugg.style.display = 'none';
+        input.setAttribute('aria-expanded', 'false');
       };
       sugg.appendChild(d);
     });
 
     sugg.style.display = 'block';
+    input.setAttribute('aria-expanded', 'true');
+  }
 
-    if (openFirst && matches.length === 1) {
-      window.open(matches[0].link, '_blank');
+  function getMatches(filter) {
+    return courses.filter(function (c) { return c.name.toUpperCase().indexOf(filter) !== -1; });
+  }
+
+  function searchCourses(openFirst) {
+    var input = document.getElementById('searchInput');
+    var filter = input.value.trim().toUpperCase();
+
+    if (filter.length < 2) {
+      renderSuggestions([], filter);
+      return;
+    }
+
+    var matches = getMatches(filter);
+    renderSuggestions(matches, filter);
+
+    if (openFirst && matches.length >= 1) {
+      window.open(matches[0].link, '_blank', 'noopener');
       input.value = '';
-      sugg.style.display = 'none';
+      document.getElementById('suggestions').style.display = 'none';
+      input.setAttribute('aria-expanded', 'false');
     }
   }
 
-  document.getElementById('searchInput').addEventListener('input', function () { searchCourses(false); });
-  document.getElementById('searchInput').addEventListener('keypress', function (e) {
-    if (e.key === 'Enter') { e.preventDefault(); searchCourses(true); }
+  var searchInputEl = document.getElementById('searchInput');
+  searchInputEl.addEventListener('input', function () { searchCourses(false); });
+  searchInputEl.addEventListener('keydown', function (e) {
+    var sugg = document.getElementById('suggestions');
+    var items = sugg.querySelectorAll('[role="option"]');
+
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      if (suggIndex >= 0 && items[suggIndex]) {
+        items[suggIndex].click();
+      } else {
+        searchCourses(true);
+      }
+      return;
+    }
+    if (e.key === 'Escape') {
+      sugg.style.display = 'none';
+      searchInputEl.setAttribute('aria-expanded', 'false');
+      return;
+    }
+    if (!items.length) return;
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      suggIndex = (suggIndex + 1) % items.length;
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      suggIndex = (suggIndex - 1 + items.length) % items.length;
+    } else {
+      return;
+    }
+    items.forEach(function (it) { it.classList.remove('active-suggestion'); });
+    items[suggIndex].classList.add('active-suggestion');
+    items[suggIndex].scrollIntoView({ block: 'nearest' });
   });
+
   document.querySelector('.btn-search').onclick = function () { searchCourses(true); };
 
   document.addEventListener('click', function (e) {
     var s = document.getElementById('suggestions');
-    if (!document.getElementById('searchInput').contains(e.target) && !s.contains(e.target))
+    if (!document.getElementById('searchInput').contains(e.target) && !s.contains(e.target)) {
       s.style.display = 'none';
+      searchInputEl.setAttribute('aria-expanded', 'false');
+    }
   });
 
   (function () {
@@ -1519,7 +1704,7 @@
     var startTime = Date.now();
     var uptimeEl = document.getElementById('hudUptime');
     var nodesEl = document.getElementById('hudNodes');
-    if (nodesEl) nodesEl.textContent = (typeof courses !== 'undefined' ? courses.length : 0) + 5;
+    if (nodesEl) nodesEl.textContent = (typeof courses !== 'undefined' ? courses.length : 0);
 
     function pad(n) { return String(n).padStart(2, '0'); }
     setInterval(function () {
